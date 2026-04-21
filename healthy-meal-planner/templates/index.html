@@ -1,0 +1,34 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<section class="hero">
+  <h1>Plan your week with vibrant, wholesome meals.</h1>
+  <p class="lead">
+    Tell us your dietary preferences, the meal type you want to focus on, and any
+    ingredients you'd rather avoid. We'll craft a personalized 7-day menu and a
+    shopping list of fresh ingredients to make grocery day a breeze.
+  </p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="{{ url_for('find_recipes') }}">Generate my meal plan</a>
+    <a class="btn btn-ghost" href="{{ url_for('all_recipes') }}">Browse all recipes</a>
+  </div>
+</section>
+
+<section class="features">
+  <div class="feature">
+    <div class="feature-icon">🥗</div>
+    <h3>Personalized to you</h3>
+    <p>Pick a diet (vegan, vegetarian, gluten-free…) and exclude anything you don't enjoy.</p>
+  </div>
+  <div class="feature">
+    <div class="feature-icon">📅</div>
+    <h3>Weekly meal plan</h3>
+    <p>A balanced plan across breakfast, lunch, dinner and snacks — for all 7 days.</p>
+  </div>
+  <div class="feature">
+    <div class="feature-icon">🛒</div>
+    <h3>Smart shopping list</h3>
+    <p>Ingredients are combined automatically so you only buy what you need.</p>
+  </div>
+</section>
+{% endblock %}

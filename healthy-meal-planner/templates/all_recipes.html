@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+{% block title %}All Recipes · GreenPlate{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <h2>All recipes</h2>
+  <p class="muted">Browse every dish in our healthy catalog ({{ total }} total).</p>
+  <div class="filter-bar">
+    {% for option in ['all', 'breakfast', 'lunch', 'dinner', 'snack'] %}
+      <a class="chip {% if meal_filter == option %}active{% endif %}"
+         href="{{ url_for('all_recipes') }}{% if option != 'all' %}?meal={{ option }}{% endif %}">
+        {{ option|capitalize }}
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="recipe-grid">
+  {% for recipe in recipes %}
+  <article class="recipe-card" onclick="toggleDetails(this)">
+    <div class="recipe-image">{{ recipe.image }}</div>
+    <div class="recipe-body">
+      <h3>{{ recipe.title }}</h3>
+      <div class="badges">
+        <span class="badge badge-meal">{{ recipe.meal_type }}</span>
+        {% for label in recipe.dietary_restrictions %}
+        <span class="badge">{{ label }}</span>
+        {% endfor %}
+      </div>
+      <div class="recipe-details" style="display:none;">
+        <p><strong>Ingredients:</strong> {{ recipe.ingredients }}</p>
+        <p><strong>Instructions:</strong> {{ recipe.instructions }}</p>
+        <p><strong>Nutrition:</strong>
+          {% for k, v in recipe.nutritional_info.items() %}
+            <span class="nutri">{{ k }}: {{ v }}</span>
+          {% endfor %}
+        </p>
+      </div>
+      <p class="hint">Click for details</p>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+
+<script>
+  function toggleDetails(element) {
+    const details = element.querySelector('.recipe-details');
+    if (!details) return;
+    const open = details.style.display === 'block';
+    details.style.display = open ? 'none' : 'block';
+    element.classList.toggle('open', !open);
+  }
+</script>
+{% endblock %}

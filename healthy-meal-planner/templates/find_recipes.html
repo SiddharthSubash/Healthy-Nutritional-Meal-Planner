@@ -1,0 +1,167 @@
+{% extends "layout.html" %}
+{% block title %}Meal Plan · GreenPlate{% endblock %}
+
+{% block content %}
+<section class="card form-card">
+  <h2>Set your dietary preferences</h2>
+  <p class="muted">We'll match you to the best recipes from our healthy catalog.</p>
+
+  <form id="preferencesForm" method="post" action="{{ url_for('find_recipes') }}">
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="diet">Dietary focus</label>
+        <select name="diet" id="diet">
+          <option value="">Any diet</option>
+          <option value="vegan" {% if selected_diet == 'vegan' %}selected{% endif %}>Vegan</option>
+          <option value="vegetarian" {% if selected_diet == 'vegetarian' %}selected{% endif %}>Vegetarian</option>
+          <option value="gluten-free" {% if selected_diet == 'gluten-free' %}selected{% endif %}>Gluten-Free</option>
+          <option value="dairy-free" {% if selected_diet == 'dairy-free' %}selected{% endif %}>Dairy-Free</option>
+          <option value="pescatarian" {% if selected_diet == 'pescatarian' %}selected{% endif %}>Pescatarian</option>
+          <option value="high-protein" {% if selected_diet == 'high-protein' %}selected{% endif %}>High-Protein</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="exclusions">Disliked ingredients</label>
+        <input type="text" id="exclusions" name="exclusions"
+               placeholder="e.g. mushrooms, peanuts"
+               value="{{ selected_exclusions or '' }}">
+      </div>
+
+      <div class="form-field">
+        <label for="mealType">Meal focus</label>
+        <select name="mealType" id="mealType">
+          <option value="">Any meal</option>
+          <option value="breakfast" {% if selected_meal == 'breakfast' %}selected{% endif %}>Breakfast</option>
+          <option value="lunch" {% if selected_meal == 'lunch' %}selected{% endif %}>Lunch</option>
+          <option value="dinner" {% if selected_meal == 'dinner' %}selected{% endif %}>Dinner</option>
+          <option value="snack" {% if selected_meal == 'snack' %}selected{% endif %}>Snack</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" onclick="showLoading()">✨ Generate meal plan</button>
+    </div>
+  </form>
+
+  <div id="loadingMessage" class="loading" style="display:none;">
+    <span class="spinner"></span> Building your personalized menu…
+  </div>
+</section>
+
+{% if recipes %}
+<section class="tabs-section">
+  <div class="tabs">
+    <button class="tab active" data-target="recipe-results">Recipes ({{ recipes|length }})</button>
+    <button class="tab" data-target="meal-plan">Weekly Plan</button>
+    <button class="tab" data-target="shopping-list">Shopping List</button>
+  </div>
+
+  <div id="recipe-results" class="tab-panel active">
+    <div class="recipe-grid">
+      {% for recipe in recipes %}
+      <article class="recipe-card" onclick="toggleDetails(this)">
+        <div class="recipe-image">{{ recipe.image }}</div>
+        <div class="recipe-body">
+          <h3>{{ recipe.title }}</h3>
+          <div class="badges">
+            <span class="badge badge-meal">{{ recipe.meal_type }}</span>
+            {% for label in recipe.dietary_restrictions.split(', ') if label %}
+            <span class="badge">{{ label }}</span>
+            {% endfor %}
+          </div>
+          <div class="recipe-details" style="display:none;">
+            <p><strong>Ingredients:</strong> {{ recipe.ingredients }}</p>
+            <p><strong>Instructions:</strong> {{ recipe.instructions }}</p>
+            <p><strong>Nutrition:</strong>
+              {% for k, v in recipe.nutritional_info.items() %}
+                <span class="nutri">{{ k }}: {{ v }}</span>
+              {% endfor %}
+            </p>
+          </div>
+          <p class="hint">Click to {{ 'hide' }} details</p>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div id="meal-plan" class="tab-panel">
+    {% if meal_plan %}
+    <h2>Your weekly meal plan</h2>
+    <div class="table-wrap">
+      <table class="plan-table">
+        <thead>
+          <tr>
+            <th>Day</th>
+            <th>Breakfast</th>
+            <th>Lunch</th>
+            <th>Dinner</th>
+            <th>Snack</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for day, meals in meal_plan.items() %}
+          <tr>
+            <td class="day">{{ day }}</td>
+            {% for meal_type in ['Breakfast', 'Lunch', 'Dinner', 'Snack'] %}
+            <td>
+              {% if meals[meal_type] %}
+                <strong>{{ meals[meal_type].image }} {{ meals[meal_type].title }}</strong>
+                <small class="muted">{{ meals[meal_type].nutritional_info.ENERC_KCAL }} · {{ meals[meal_type].nutritional_info.PROCNT }} protein</small>
+              {% else %}
+                <span class="muted">—</span>
+              {% endif %}
+            </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </div>
+
+  <div id="shopping-list" class="tab-panel">
+    {% if shopping_list %}
+    <h2>Consolidated shopping list</h2>
+    <table class="shopping-table">
+      <thead><tr><th>Ingredient</th><th>Quantity</th></tr></thead>
+      <tbody>
+        {% for ingredient, quantity in shopping_list.items() %}
+        <tr>
+          <td>{{ ingredient }}</td>
+          <td>{{ quantity }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+<script>
+  function showLoading() {
+    document.getElementById('loadingMessage').style.display = 'flex';
+  }
+
+  function toggleDetails(element) {
+    const details = element.querySelector('.recipe-details');
+    if (!details) return;
+    const open = details.style.display === 'block';
+    details.style.display = open ? 'none' : 'block';
+    element.classList.toggle('open', !open);
+  }
+
+  document.querySelectorAll('.tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.target).classList.add('active');
+    });
+  });
+</script>
+{% endblock %}
